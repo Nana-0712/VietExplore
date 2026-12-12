@@ -1,0 +1,16 @@
+# Thư viện cài bằng npm — Vercel tự cài lại, KHÔNG đưa lên GitHub
+node_modules/
+
+# Kết quả build
+dist/
+.vercel/
+
+# Biến môi trường chứa khóa bí mật (GEMINI_API_KEY...)
+.env
+.env.local
+.env.*.local
+
+# Rác hệ điều hành / trình soạn thảo
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lập Lịch Trình Du Lịch Thông Minh – Du Lịch Việt Nam</title>
+    <meta name="description" content="Công cụ tạo lịch trình du lịch Việt Nam theo ngày, kết hợp điểm tham quan, ẩm thực, quán ngon, tính toán chi phí tự động và trợ lý AI thông minh." />
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+        } catch(e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main>
+      <!-- Page Banner -->
+      <section class="page-banner" style="padding: 2.5rem 0 2rem 0;">
+        <div class="container page-banner-content">
+          <div class="hero-badge" style="display: inline-flex; margin-bottom: 0.75rem;" data-i18n="itinerary_badge">
+            Đi Thế Nào?
+          </div>
+          <h1 data-i18n="itinerary_page_title">Lập Kế Hoạch & Lịch Trình Du Lịch</h1>
+          <p data-i18n="itinerary_page_sub">
+            Tự do sắp xếp điểm đến, ẩm thực và trải nghiệm văn hóa theo từng ngày, tự động tính tổng ngân sách hoặc nhờ Trợ lý AI lên kế hoạch chỉ với 1 chạm.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="itinerary-builder" style="padding-top: 2rem;">
+        <div class="container">
+          <!-- Top Action Bar -->
+          <div style="background: var(--color-surface); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; flex: 1;">
+              <div>
+                <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.2rem;" data-i18n="itinerary_trip_name">Tên chuyến đi</label>
+                <input type="text" id="itinerary-title-input" class="form-control" placeholder="Đặt tên cho chuyến đi..." style="font-weight: 700; font-size: 1.1rem; min-width: 260px;" />
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.2rem;" data-i18n="itinerary_main_dest">Điểm đến chính</label>
+                <input type="text" id="itinerary-dest-input" class="form-control" placeholder="VD: Hà Nội, Đà Nẵng..." style="min-width: 180px;" />
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1.5rem;">
+              <div style="text-align: right;">
+                <div style="font-size: 0.8rem; color: var(--color-text-muted);" data-i18n="itinerary_est_cost">Tổng chi phí dự kiến</div>
+                <div id="itinerary-total-cost" style="font-size: 1.4rem; font-weight: 800; color: var(--color-primary);">0 VNĐ</div>
+              </div>
+
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" id="btn-reset-itinerary" data-i18n="itinerary_reset">
+                  Làm mới
+                </button>
+                <button class="btn btn-primary btn-sm" id="btn-save-itinerary" data-i18n="itinerary_save">
+                  Lưu lịch trình
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Layout: Days on Left, Saved & Recommendations on Right -->
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;" class="itinerary-layout-grid">
+            <!-- Left: Days & Activities -->
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="font-size: 1.3rem; margin: 0;" data-i18n="itinerary_days_title">Các ngày trong hành trình</h3>
+                <button class="btn btn-secondary btn-sm" id="btn-add-day" data-i18n="itinerary_add_day">
+                  Thêm ngày mới
+                </button>
+              </div>
+
+              <div id="itinerary-days-container">
+                <!-- Injected by itinerary.js -->
+              </div>
+            </div>
+
+            <!-- Right Sidebar: Saved Itineraries & Quick Tips -->
+            <div>
+              <div class="detail-card" style="margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.15rem; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.6rem;" data-i18n="itinerary_saved_title">
+                  Lịch trình đã lưu của bạn
+                </h3>
+                <div id="saved-itineraries-list">
+                  <div style="text-align: center; padding: 1.5rem; color: var(--color-text-muted);">
+                    <div class="loading-spinner"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-card" style="background: linear-gradient(135deg, rgba(220,38,38,0.05), rgba(217,119,6,0.05)); border: 1px dashed var(--color-primary);">
+                <h4 style="color: var(--color-primary); margin-bottom: 0.5rem; font-size: 1.05rem;" data-i18n="itinerary_tips_title">Mẹo lập lịch trình tối ưu</h4>
+                <ul style="font-size: 0.85rem; line-height: 1.6; padding-left: 1.2rem; color: var(--color-text-main);">
+                  <li data-i18n="itinerary_tip_1">Nên bố trí 2-3 điểm tham quan trong một buổi sáng/chiều để tránh di chuyển vội vã.</li>
+                  <li data-i18n="itinerary_tip_2">Xem trước giờ mở cửa và ngày lễ của các bảo tàng, di tích.</li>
+                  <li data-i18n="itinerary_tip_3">Thêm các quán ăn lân cận cùng cung đường để tiết kiệm thời gian.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initItineraryPage } from "./js/itinerary.js";
+
+      initCommonUI();
+      initItineraryPage();
+    </script>
+  </body>
+</html>

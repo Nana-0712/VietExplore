@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết Món Ăn Đặc Sản | Ẩm Thực Việt Nam</title>
+    <meta name="description" content="Nguồn gốc, cách chế biến, hương vị đặc trưng và danh sách quán ăn ngon nức tiếng để thưởng thức món ăn này." />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main>
+      <!-- Hero Banner for Food Detail -->
+      <section class="detail-hero" id="detail-hero"></section>
+
+      <!-- Content -->
+      <section class="section" id="detail-content" style="padding-top: 2rem;">
+        <div class="container" style="text-align: center; padding: 4rem 0;">
+          <div class="loading-spinner"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initFoodDetailPage } from "./js/foods.js";
+
+      initCommonUI();
+      initFoodDetailPage();
+    </script>
+  </body>
+</html>

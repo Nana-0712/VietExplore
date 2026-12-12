@@ -1,0 +1,6 @@
+{
+  "name": "Du Lịch – Ẩm Thực – Văn Hóa Việt Nam",
+  "description": "Nền tảng VietExplore khám phá Du lịch, Ẩm thực và Di sản Văn hóa Việt Nam với lịch trình thông minh, bản đồ tương tác và quản trị.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

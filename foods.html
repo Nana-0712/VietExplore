@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ẩm Thực Việt Nam – Món Ngon Đặc Sản 3 Miền Bắc Trung Nam</title>
+    <meta name="description" content="Khám phá bản đồ ẩm thực Việt Nam: phở, bún chả, mì Quảng, bún bò Huế, bánh xèo, street food và gợi ý quán ăn ngon chuẩn vị." />
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+        } catch(e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main>
+      <!-- Page Banner -->
+      <section class="page-banner">
+        <div class="container page-banner-content">
+          <div class="hero-badge" style="display: inline-flex; margin-bottom: 0.75rem;" data-i18n="sec_foods_tag">
+            Ăn Gì?
+          </div>
+          <h1 data-i18n="food_page_title">Tinh Hoa Ẩm Thực Việt Nam</h1>
+          <p data-i18n="food_page_sub">
+            Hành trình vị giác đậm đà bản sắc: từ phong vị thanh tao miền Bắc, vị cay nồng đậm đà miền Trung đến sự ngọt ngào phóng khoáng của miền Nam.
+          </p>
+        </div>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="section" style="padding-bottom: 0;">
+        <div class="container">
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <input type="text" id="search-input" class="form-control" data-i18n-placeholder="food_search_ph" placeholder="Tìm tên món ăn, đặc sản (Phở, Cơm tấm, Mì Quảng...)" />
+            </div>
+          </div>
+
+          <!-- Food Categories -->
+          <div class="pill-tabs-wrap">
+            <button class="pill-tab active" data-category="all" data-i18n="cat_all_foods">Tất cả món</button>
+            <button class="pill-tab" data-category="truyen-thong" data-i18n="cat_traditional">Món truyền thống</button>
+            <button class="pill-tab" data-category="street-food" data-i18n="cat_streetfood">Ẩm thực đường phố</button>
+            <button class="pill-tab" data-category="dac-san" data-i18n="cat_specialty">Đặc sản nức tiếng</button>
+            <button class="pill-tab" data-category="do-uong" data-i18n="cat_drinks">Cà phê & Đồ uống</button>
+            <button class="pill-tab" data-category="theo-mua" data-i18n="cat_seasonal">Món ngon theo mùa</button>
+          </div>
+
+          <!-- Bộ lọc vùng miền & sắp xếp (nằm dưới hàng "Tất cả món") -->
+          <div class="food-sub-filters" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem;">
+              <select id="region-select" class="form-control" style="width: auto; min-width: 150px;">
+                <option value="all" data-i18n="filter_all_regions">Tất cả miền</option>
+                <option value="Bắc" data-i18n="filter_north">Miền Bắc</option>
+                <option value="Trung" data-i18n="filter_central">Miền Trung</option>
+                <option value="Nam" data-i18n="filter_south">Miền Nam</option>
+              </select>
+
+              <select id="sort-select" class="form-control" style="width: auto; min-width: 160px;">
+                <option value="rating" data-i18n="sort_rating">Được yêu thích nhất</option>
+                <option value="price-asc" data-i18n="sort_price_asc">Giá: Thấp → Cao</option>
+                <option value="price-desc" data-i18n="sort_price_desc">Giá: Cao → Thấp</option>
+              </select>
+            </div>
+        </div>
+      </section>
+
+      <!-- Foods List Grid -->
+      <section class="section">
+        <div class="container">
+          <div class="grid-cards" id="foods-list">
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem;">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initFoodsPage } from "./js/foods.js";
+
+      initCommonUI();
+      initFoodsPage();
+    </script>
+  </body>
+</html>

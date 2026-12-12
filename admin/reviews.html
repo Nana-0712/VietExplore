@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Đánh giá & Reviews | Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="admin-layout">
+      <aside id="admin-sidebar" class="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <header id="admin-topbar" class="admin-topbar" data-title="Quản lý Đánh giá &amp; Bình luận"></header>
+        <!-- Vẽ sidebar + topbar đồng bộ trước khi trình duyệt hiển thị (chống giật sáng) -->
+        <script src="/js/admin-shell.js"></script>
+
+        <div class="admin-content">
+          <div class="admin-toolbar">
+            <div class="admin-toolbar-top">
+              <div class="admin-toolbar-heading">
+                <h3>Kiểm duyệt Đánh giá từ người dùng</h3>
+                <span id="reviews-count-badge" class="badge badge-primary">0 đánh giá</span>
+              </div>
+            </div>
+            <div class="admin-search-wrap">
+              <input type="text" id="admin-search-reviews" class="form-control" placeholder="Tìm người gửi, nội dung..." />
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Người gửi</th>
+                  <th>Mục đánh giá</th>
+                  <th style="width: 130px;">Điểm đánh giá</th>
+                  <th>Nội dung</th>
+                  <th>Ngày gửi</th>
+                  <th style="width: 150px; text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem;">
+                    <div class="loading-spinner"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      import { initAdminReviews } from "/js/admin.js";
+      initAdminReviews();
+    </script>
+  </body>
+</html>

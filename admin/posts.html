@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Bài viết Blog | Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="admin-layout">
+      <aside id="admin-sidebar" class="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <header id="admin-topbar" class="admin-topbar" data-title="Quản lý Bài viết &amp; Cẩm nang"></header>
+        <!-- Vẽ sidebar + topbar đồng bộ trước khi trình duyệt hiển thị (chống giật sáng) -->
+        <script src="/js/admin-shell.js"></script>
+
+        <div class="admin-content">
+          <div class="admin-toolbar">
+            <div class="admin-toolbar-top">
+              <div class="admin-toolbar-heading">
+                <h3>Danh sách bài viết & nhật ký lữ hành</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 80px;">Hình ảnh</th>
+                  <th>Tiêu đề bài viết</th>
+                  <th>Chuyên mục</th>
+                  <th>Tác giả</th>
+                  <th>Lượt thích</th>
+                  <th style="width: 100px; text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem;">
+                    <div class="loading-spinner"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      import { initAdminPosts } from "/js/admin.js";
+      initAdminPosts();
+    </script>
+  </body>
+</html>

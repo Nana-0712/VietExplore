@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quán Ăn Ngon & Nhà Hàng Nổi Tiếng Việt Nam</title>
+    <meta name="description" content="Tìm kiếm quán ăn truyền thống, tiệm ăn gia truyền, nhà hàng đặc sản theo món, vị trí, khoảng cách và đánh giá thực khách." />
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+        } catch(e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main>
+      <!-- Page Banner -->
+      <section class="page-banner">
+        <div class="container page-banner-content">
+          <div class="hero-badge" style="display: inline-flex; margin-bottom: 0.75rem;" data-i18n="cat_restaurants">
+            Địa Điểm Ăn Uống
+          </div>
+          <h1 data-i18n="rest_page_title">Quán Ăn Ngon & Địa Chỉ Chuẩn Vị</h1>
+          <p data-i18n="rest_page_sub">
+            Địa chỉ những quán ăn gia truyền lâu đời, tiệm ăn vỉa hè nức tiếng và không gian ẩm thực đậm nét văn hóa Việt.
+          </p>
+        </div>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="section" style="padding-bottom: 0;">
+        <div class="container">
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <input type="text" id="search-input" class="form-control" data-i18n-placeholder="rest_search_ph" placeholder="Tìm tên quán, món chuyên hoặc địa chỉ (Phở Thìn, Bát Đàn, Hội An...)" />
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <select id="province-select" class="form-control" style="width: auto; min-width: 150px;">
+                <option value="all" data-i18n="filter_all_provinces">Tất cả tỉnh thành</option>
+                <option value="Hà Nội">Hà Nội</option>
+                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                <option value="Quảng Nam">Quảng Nam (Hội An)</option>
+                <option value="Thừa Thiên Huế">Thừa Thiên Huế</option>
+                <option value="Đà Nẵng">Đà Nẵng</option>
+                <option value="Khánh Hòa">Khánh Hòa (Nha Trang)</option>
+                <option value="Lâm Đồng">Lâm Đồng (Đà Lạt)</option>
+                <option value="Cần Thơ">Cần Thơ</option>
+                <option value="Kiên Giang">Kiên Giang (Phú Quốc)</option>
+              </select>
+
+              <select id="rating-filter" class="form-control" style="width: auto; min-width: 140px;">
+                <option value="0" data-i18n="rating_all">Tất cả đánh giá</option>
+                <option value="4.5" data-i18n="rating_45">Từ 4.5 ⭐ trở lên</option>
+                <option value="4.0" data-i18n="rating_40">Từ 4.0 ⭐ trở lên</option>
+              </select>
+
+              <select id="sort-select" class="form-control" style="width: auto; min-width: 150px;">
+                <option value="rating" data-i18n="sort_rating">Đánh giá cao nhất</option>
+                <option value="distance" data-i18n="sort_distance">Gần tôi nhất</option>
+                <option value="reviews" data-i18n="sort_reviews">Lượt bình chọn nhiều</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Restaurants Grid -->
+      <section class="section">
+        <div class="container">
+          <div class="grid-cards" id="restaurants-list">
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem;">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initRestaurantsPage } from "./js/restaurants.js";
+
+      initCommonUI();
+      initRestaurantsPage();
+    </script>
+  </body>
+</html>

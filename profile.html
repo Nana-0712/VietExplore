@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trang Cá Nhân & Bộ Sưu Tập | Du Lịch Việt Nam</title>
+    <meta name="description" content="Quản lý hồ sơ lữ khách, xem lại các địa điểm, món ăn, di sản yêu thích và các lịch trình đã lưu." />
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+          // Hồ sơ tài khoản chỉ dành cho thành viên đã đăng nhập
+          if (!(sessionStorage.getItem('current_user') || localStorage.getItem('current_user'))) {
+            location.replace('/login.html?next=' + encodeURIComponent('/profile.html'));
+          }
+        } catch(e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main class="section">
+      <div class="container">
+        <!-- Profile Page Title Bar -->
+        <div class="profile-header-bar" style="margin-bottom: 2rem;">
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--color-text-main); margin-bottom: 0.35rem;">
+            Tài Khoản Của Tôi
+          </h1>
+          <p style="font-size: 0.9rem; color: var(--color-text-muted); margin: 0;">
+            Quản lý thông tin cá nhân, cập nhật bảo mật, danh sách yêu thích và các lịch trình của bạn.
+          </p>
+        </div>
+
+        <div class="profile-layout" style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem;">
+          <!-- Profile Sidebar -->
+          <div class="detail-card" style="text-align: center; height: fit-content; padding: 2rem 1.5rem;">
+            <div style="position: relative; display: inline-block; margin-bottom: 1rem;">
+              <img id="user-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--color-primary); box-shadow: var(--shadow-sm);" alt="Avatar" />
+              <span id="user-status-dot" style="position: absolute; bottom: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%; background: #22c55e; border: 2.5px solid var(--color-surface);"></span>
+            </div>
+
+            <h2 id="user-name" style="font-size: 1.25rem; margin-bottom: 0.25rem; font-weight: 700;">Người dùng</h2>
+            <div id="user-email" style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.75rem; word-break: break-all;">user@vietnam.vn</div>
+            <div style="margin-bottom: 1.25rem;">
+              <span id="user-badge" class="badge badge-gold">Thành viên</span>
+            </div>
+
+            <!-- Stats Summary -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.75rem 0; margin-bottom: 1.25rem; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); background: var(--color-surface-elevated); border-radius: var(--radius-sm);">
+              <div>
+                <div id="stat-favorites-count" style="font-size: 1.25rem; font-weight: 800; color: var(--color-primary);">0</div>
+                <div style="font-size: 0.75rem; color: var(--color-text-muted);">Yêu thích</div>
+              </div>
+              <div>
+                <div id="stat-itineraries-count" style="font-size: 1.25rem; font-weight: 800; color: var(--color-accent-gold);">0</div>
+                <div style="font-size: 0.75rem; color: var(--color-text-muted);">Lịch trình</div>
+              </div>
+            </div>
+
+            <!-- Sidebar Actions -->
+            <div id="sidebar-actions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <a href="/itinerary.html" class="btn btn-secondary btn-sm" style="width: 100%;">
+                Lập lịch trình mới
+              </a>
+              <button class="btn btn-outline btn-sm" id="btn-logout" style="width: 100%; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);">
+                Đăng xuất
+              </button>
+            </div>
+          </div>
+
+          <!-- Profile Content Tabs -->
+          <div>
+            <div class="pill-tabs-wrap" style="margin-bottom: 1.5rem;">
+              <button class="pill-tab active" data-tab="account">Thông tin tài khoản</button>
+              <button class="pill-tab" data-tab="favorites">Địa điểm đã lưu</button>
+              <button class="pill-tab" data-tab="itineraries">Lịch trình của tôi</button>
+            </div>
+
+            <!-- Tab: Account Profile Information & Settings -->
+            <div id="tab-account-content">
+              <!-- Edit Profile Information Card -->
+              <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--color-text-main);">
+                  Thông tin cá nhân
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1.5rem;">
+                  Cập nhật thông tin hiển thị và liên hệ của bạn trên hệ thống.
+                </p>
+
+                <form id="profile-edit-form">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                      <label for="profile-input-name" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Họ và tên</label>
+                      <input type="text" id="profile-input-name" class="form-input" placeholder="Nhập họ và tên..." required style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface);" />
+                    </div>
+                    <div class="form-group">
+                      <label for="profile-input-email" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Địa chỉ Email</label>
+                      <input type="email" id="profile-input-email" class="form-input" disabled style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface-elevated); color: var(--color-text-muted); cursor: not-allowed;" />
+                      <span style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem; display: block;">Email đăng nhập cố định để bảo mật tài khoản.</span>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                      <label for="profile-input-phone" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Số điện thoại</label>
+                      <input type="tel" id="profile-input-phone" class="form-input" placeholder="Nhập số điện thoại..." style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface);" />
+                    </div>
+                    <div class="form-group">
+                      <label for="profile-input-role" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Vai trò tài khoản</label>
+                      <input type="text" id="profile-input-role" class="form-input" disabled style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface-elevated); color: var(--color-text-muted); cursor: not-allowed;" />
+                    </div>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="profile-input-bio" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Giới thiệu bản thân</label>
+                    <textarea id="profile-input-bio" class="form-input" rows="3" placeholder="Chia sẻ sở thích du lịch, khám phá ẩm thực và văn hóa..." style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); resize: vertical;"></textarea>
+                  </div>
+
+                  <div style="display: flex; justify-content: flex-end;">
+                    <button type="submit" id="btn-save-profile" class="btn btn-primary">
+                      Lưu thông tin hồ sơ
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Change Password Card -->
+              <div id="security-card" style="scroll-margin-top: 90px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--color-text-main);">
+                  Bảo mật & Đổi mật khẩu
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1.5rem;">
+                  Đổi mật khẩu để tăng cường an toàn cho tài khoản cá nhân.
+                </p>
+
+                <form id="password-change-form">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                      <label for="input-new-pass" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Mật khẩu mới</label>
+                      <input type="password" id="input-new-pass" class="form-input" placeholder="Tối thiểu 6 ký tự..." required style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface);" />
+                    </div>
+                    <div class="form-group">
+                      <label for="input-confirm-pass" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-main);">Xác nhận mật khẩu mới</label>
+                      <input type="password" id="input-confirm-pass" class="form-input" placeholder="Nhập lại mật khẩu mới..." required style="width: 100%; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface);" />
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: flex-end;">
+                    <button type="submit" id="btn-change-password" class="btn btn-secondary">
+                      Cập nhật mật khẩu
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Tab: Favorites -->
+            <div id="tab-favorites-content" style="display: none;">
+              <div class="grid-cards" id="favorites-list" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+                <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--color-text-muted);">
+                  Đang tải danh sách yêu thích...
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Itineraries -->
+            <div id="tab-itineraries-content" style="display: none;">
+              <div id="my-itineraries-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initProfilePage } from "./js/profile.js";
+
+      initCommonUI("profile");
+      initProfilePage();
+    </script>
+  </body>
+</html>

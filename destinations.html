@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Điểm Đến Du Lịch Việt Nam – Khám Phá Danh Thắng 3 Miền</title>
+    <meta name="description" content="Danh sách các địa điểm du lịch hàng đầu Việt Nam: di tích lịch sử, biển đảo, núi rừng, danh lam thắng cảnh và điểm check-in hấp dẫn." />
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+        } catch(e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main>
+      <!-- Page Banner -->
+      <section class="page-banner">
+        <div class="container page-banner-content">
+          <div class="hero-badge" style="display: inline-flex; margin-bottom: 0.75rem;" data-i18n="sec_destinations_tag">
+            Đi Đâu?
+          </div>
+          <h1 data-i18n="dest_page_title">Điểm Đến Du Lịch Việt Nam</h1>
+          <p data-i18n="dest_page_sub">
+            Khám phá trọn vẹn non sông gấm vóc từ đỉnh Fansipan kỳ vĩ, vịnh Hạ Long kỳ quan đến miền sông nước Cửu Long thơ mộng.
+          </p>
+        </div>
+      </section>
+
+      <!-- Filter & Search Toolbar -->
+      <section class="section" style="padding-bottom: 0;">
+        <div class="container">
+          <!-- Search & Select Row -->
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <input type="text" id="search-input" class="form-control" data-i18n-placeholder="dest_search_ph" placeholder="Tìm theo tên điểm đến, tỉnh thành (Hà Nội, Đà Nẵng, Phú Quốc...)" />
+            </div>
+          </div>
+
+          <!-- Category Pills -->
+          <div class="pill-tabs-wrap">
+            <button class="pill-tab active" data-category="all" data-i18n="cat_all_types">Tất cả loại hình</button>
+            <button class="pill-tab" data-category="danh-lam" data-i18n="cat_scenery">Danh lam thắng cảnh</button>
+            <button class="pill-tab" data-category="di-tich" data-i18n="cat_history">Di tích lịch sử</button>
+            <button class="pill-tab" data-category="bien-dao" data-i18n="cat_islands">Biển đảo</button>
+            <button class="pill-tab" data-category="nui-rung" data-i18n="cat_mountains">Núi rừng Tây Bắc</button>
+            <button class="pill-tab" data-category="check-in" data-i18n="cat_checkin">Điểm Check-in đẹp</button>
+            <button class="pill-tab" data-category="vui-choi" data-i18n="cat_amusement">Khu vui chơi</button>
+          </div>
+
+          <!-- Bộ lọc vùng miền & sắp xếp (nằm dưới hàng "Tất cả loại hình") -->
+          <div class="dest-sub-filters" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem;">
+              <select id="region-select" class="form-control" style="width: auto; min-width: 150px;">
+                <option value="all" data-i18n="filter_all_regions">Tất cả miền</option>
+                <option value="Bắc" data-i18n="filter_north">Miền Bắc</option>
+                <option value="Trung" data-i18n="filter_central">Miền Trung</option>
+                <option value="Nam" data-i18n="filter_south">Miền Nam</option>
+              </select>
+
+              <select id="sort-select" class="form-control" style="width: auto; min-width: 160px;">
+                <option value="rating" data-i18n="sort_rating">Đánh giá cao nhất</option>
+                <option value="reviews" data-i18n="sort_reviews">Lượt quan tâm nhiều</option>
+                <option value="price-asc" data-i18n="sort_price_asc">Giá vé: Thấp → Cao</option>
+                <option value="price-desc" data-i18n="sort_price_desc">Giá vé: Cao → Thấp</option>
+              </select>
+            </div>
+        </div>
+      </section>
+
+      <!-- Destinations Grid -->
+      <section class="section">
+        <div class="container">
+          <div class="grid-cards" id="destinations-list">
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem;">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initDestinationsPage } from "./js/destinations.js";
+
+      initCommonUI();
+      initDestinationsPage();
+    </script>
+  </body>
+</html>

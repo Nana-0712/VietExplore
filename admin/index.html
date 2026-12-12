@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Du Lịch – Ẩm Thực – Văn Hóa Việt Nam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="admin-layout">
+      <!-- Admin Sidebar -->
+      <aside id="admin-sidebar" class="admin-sidebar"></aside>
+
+      <!-- Admin Main Content -->
+      <main class="admin-main">
+        <!-- Topbar -->
+        <header id="admin-topbar" class="admin-topbar" data-title="Tổng quan hệ thống Du lịch – Ẩm thực – Văn hóa"></header>
+        <!-- Vẽ sidebar + topbar đồng bộ trước khi trình duyệt hiển thị (chống giật sáng) -->
+        <script src="/js/admin-shell.js"></script>
+
+        <div class="admin-content">
+          <!-- Overview Stats -->
+          <div class="stats-grid" id="admin-stats">
+            <div style="grid-column: 1/-1; text-align: center; padding: 2rem;">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initAdminDashboard } from "/js/admin.js";
+
+      initAdminDashboard();
+    </script>
+  </body>
+</html>

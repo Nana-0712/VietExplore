@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bản Đồ Google Maps Du Lịch – Ẩm Thực – Văn Hóa Việt Nam</title>
+    <meta name="description" content="Khám phá Việt Nam trên bản đồ Google Maps thực tế: định vị chuẩn xác danh thắng, quán ăn đặc sản và di tích lịch sử 3 miền Bắc - Trung - Nam." />
+    
+    <!-- Chống chớp trắng màn hình ngay từ khi nạp DOM -->
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+        } catch(e) {}
+      })();
+    </script>
+    
+    <!-- Leaflet Map Styles -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main class="map-page-main">
+      <!-- Top Sub-Header & Category Filter Bar -->
+      <div class="map-top-bar">
+        <div class="container map-top-bar-inner">
+          <div class="map-title-wrap">
+            <h1 class="map-page-heading" data-i18n="map_page_heading">Bản Đồ Khám Phá Việt Nam</h1>
+            <p class="map-page-sub" data-i18n="map_page_sub">
+              Định vị danh thắng, ẩm thực chuẩn vị và di sản văn hóa 63 tỉnh thành trên nền tảng bản đồ tương tác siêu tốc & Google Maps thực tế
+            </p>
+          </div>
+
+          <!-- Main Category Filters -->
+          <div class="map-category-filters">
+            <button class="map-category-btn active" data-category="all" data-i18n="map_cat_all">Tất cả (3 miền)</button>
+            <button class="map-category-btn" data-category="destinations" data-i18n="cat_destinations">Điểm du lịch</button>
+            <button class="map-category-btn" data-category="restaurants" data-i18n="cat_restaurants">Quán ăn ngon</button>
+            <button class="map-category-btn" data-category="culture" data-i18n="cat_culture">Di sản văn hóa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Layout: Sidebar & Google Map Canvas -->
+      <div class="container map-layout-container" id="vietnam-map-container">
+        <div class="map-layout">
+          <!-- Sidebar: Search & Place Directory -->
+          <aside class="map-sidebar">
+            <div class="sidebar-search-box">
+              <div class="sidebar-search-input-wrap">
+                <input type="text" id="map-search-input" class="sidebar-search-input" data-i18n-placeholder="map_search_placeholder" placeholder="Tìm tên điểm đến, quán ăn, tỉnh thành..." autocomplete="off" />
+                <button type="button" id="map-search-clear" class="sidebar-search-clear" title="Xóa" data-i18n="btn_delete">Xóa</button>
+              </div>
+              <button type="button" id="map-search-submit" class="btn btn-primary btn-sm" style="flex-shrink: 0;" data-i18n="btn_search">Tìm</button>
+            </div>
+
+            <!-- Region Tabs -->
+            <div class="sidebar-region-tabs">
+              <button class="map-region-tab active" data-region="all" data-i18n="map_region_all">Toàn quốc</button>
+              <button class="map-region-tab" data-region="Bắc" data-i18n="filter_north">Miền Bắc</button>
+              <button class="map-region-tab" data-region="Trung" data-i18n="filter_central">Miền Trung</button>
+              <button class="map-region-tab" data-region="Nam" data-i18n="filter_south">Miền Nam</button>
+            </div>
+
+            <!-- List Header with count -->
+            <div class="sidebar-list-header">
+              <span class="sidebar-list-title" data-i18n="map_list_title">Danh sách địa điểm</span>
+              <span class="sidebar-list-count" id="map-places-count">...</span>
+            </div>
+
+            <!-- Scrollable Places Cards List -->
+            <div class="map-places-scroll" id="map-places-list">
+              <div style="text-align: center; padding: 3rem 1rem;">
+                <div class="loading-spinner"></div>
+                <div style="margin-top: 0.75rem; color: var(--color-text-muted); font-size: 0.9rem;" data-i18n="map_loading">Đang tải dữ liệu bản đồ...</div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Google Map Viewport -->
+          <section class="map-main-viewport">
+            <!-- Thẻ thông tin địa điểm đã được thay bằng bản đồ (thông tin hiện trong popup trên ghim) -->
+            <div class="gmap-active-card" id="gmap-active-card" hidden></div>
+
+            <!-- Dual Map Container Display -->
+            <div class="google-map-frame-wrapper">
+              <!-- Fast Leaflet Canvas -->
+              <div id="leaflet-map-canvas" class="leaflet-map-canvas" style="width: 100%; height: 100%;"></div>
+
+              <!-- Google Maps Iframe Container (Toggleable) -->
+              <div id="google-map-container" class="google-map-container">
+                <!-- Loading Skeleton / Fallback Overlay -->
+                <div id="gmap-loading-overlay" class="gmap-loading-overlay">
+                  <div class="loading-spinner"></div>
+                  <h4 style="margin: 1rem 0 0.25rem 0;" data-i18n="map_gmap_loading">Đang tải Google Maps...</h4>
+                  <p style="font-size: 0.85rem; color: var(--color-text-muted); max-width: 320px; margin-bottom: 1rem;" data-i18n="map_fallback_text">
+                    Nếu kết nối mạng chậm hoặc trình duyệt chặn iframe Google Maps, bạn có thể chuyển về Bản đồ Siêu Tốc để xem ngay lập tức!
+                  </p>
+                  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-fallback-to-fast-map" data-i18n="map_btn_fallback">
+                      Xem bằng Bản đồ Siêu Tốc
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-retry-gmap" data-i18n="map_btn_retry">
+                      Tải lại Google Maps
+                    </button>
+                  </div>
+                </div>
+
+                <iframe 
+                  id="google-map-iframe" 
+                  class="google-map-iframe" 
+                  src="https://www.google.com/maps?q=Vi%E1%BB%87t+Nam&hl=vi&t=m&z=6&output=embed&solution_id=gmp_mcp_codeassist_v1_aistudio"
+                  loading="lazy" 
+                  allowfullscreen 
+                  referrerpolicy="no-referrer-when-downgrade"
+                  title="Bản đồ Google Maps Việt Nam">
+                </iframe>
+              </div>
+            </div>
+
+            <!-- Map View Type Selector Toolbar -->
+            <div class="gmap-toolbar">
+              <div class="gmap-toolbar-left">
+                <span class="toolbar-label" data-i18n="map_mode_label">Chế độ bản đồ:</span>
+                <div class="gmap-type-group">
+                  <button class="map-type-btn active" data-engine="fast" title="Bản đồ tương tác tốc độ cao tức thì" data-i18n="map_mode_fast">
+                    Bản đồ Siêu Tốc
+                  </button>
+                  <button class="map-type-btn" data-engine="satellite" title="Xem ảnh chụp vệ tinh thực tế độ nét cao" data-i18n="map_mode_satellite">
+                    Google Maps Vệ Tinh
+                  </button>
+                </div>
+              </div>
+              <div class="gmap-toolbar-right">
+                <a id="btn-open-google-maps" href="https://www.google.com/maps?solution_id=gmp_mcp_codeassist_v1_aistudio" target="_blank" rel="noopener noreferrer" class="gmap-ext-btn">
+                  <span data-i18n="btn_open_gmap">Mở Google Maps</span> ↗
+                </a>
+                <a id="btn-gmap-directions" href="https://www.google.com/maps/dir/?api=1&solution_id=gmp_mcp_codeassist_v1_aistudio" target="_blank" rel="noopener noreferrer" class="gmap-ext-btn">
+                  <span data-i18n="btn_directions">Chỉ đường</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Bottom helpful info note -->
+            <div class="gmap-helper-note">
+              <span data-i18n="map_helper_note">Bạn có thể dùng 2 ngón tay hoặc cuộn chuột để phóng to/thu nhỏ. Bấm vào bất kỳ ghim địa điểm nào trên bản đồ hoặc danh sách bên trái để tự động định vị và xem thông tin chi tiết.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initMapPage } from "./js/map.js";
+
+      initCommonUI("map");
+      initMapPage();
+    </script>
+  </body>
+</html>

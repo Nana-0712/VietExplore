@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cẩm Nang & Trải Nghiệm Du Lịch Việt Nam</title>
+    <meta name="description" content="Bài viết chia sẻ kinh nghiệm du lịch thực tế, review quán ăn, mẹo săn mây, lịch trình phượt và câu chuyện văn hóa đời sống Việt Nam." />
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('site_theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.backgroundColor = t === 'dark' ? '#090d16' : '#f8fafc';
+        } catch(e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Dynamic Header -->
+    <header id="app-header"></header>
+
+    <main>
+      <!-- Page Banner -->
+      <section class="page-banner">
+        <div class="container page-banner-content">
+          <div class="hero-badge" style="display: inline-flex; margin-bottom: 0.75rem;" data-i18n="sec_blog_tag">
+            Góc Chia Sẻ
+          </div>
+          <h1 data-i18n="blog_page_title">Cẩm Nang & Nhật Ký Lữ Hành</h1>
+          <p data-i18n="blog_page_sub">
+            Những câu chuyện trải nghiệm chân thật, kinh nghiệm đi lại hữu ích và góc nhìn văn hóa đa dạng từ cộng đồng du khách khắp mọi miền.
+          </p>
+        </div>
+      </section>
+
+      <!-- Category Filter & Action Bar -->
+      <section class="section" style="padding-bottom: 0;">
+        <div class="container">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <!-- Category Pills -->
+            <div class="pill-tabs-wrap" style="margin-bottom: 0;">
+              <button class="pill-tab active" data-category="all" data-i18n="blog_all_posts">Tất cả bài viết</button>
+              <button class="pill-tab" data-category="Cẩm nang du lịch" data-i18n="blog_cat_guide">Cẩm nang du lịch</button>
+              <button class="pill-tab" data-category="Ẩm thực phố phường" data-i18n="blog_cat_food">Ẩm thực phố phường</button>
+              <button class="pill-tab" data-category="Văn hóa & Di sản" data-i18n="blog_cat_culture">Văn hóa & Di sản</button>
+              <button class="pill-tab" data-category="Kinh nghiệm phượt" data-i18n="blog_cat_backpacking">Kinh nghiệm phượt</button>
+            </div>
+
+            <button class="btn btn-primary" id="btn-open-create-post" data-i18n="blog_create_btn" style="display: none;">
+              Chia sẻ trải nghiệm của bạn
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Posts List Grid -->
+      <section class="section">
+        <div class="container">
+          <div class="grid-cards" id="posts-list">
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem;">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dynamic Footer -->
+    <footer id="app-footer"></footer>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { initCommonUI } from "./js/ui.js";
+      import { initBlogPage } from "./js/blog.js";
+
+      initCommonUI();
+      initBlogPage();
+    </script>
+  </body>
+</html>

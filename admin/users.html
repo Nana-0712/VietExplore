@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý người dùng | Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="admin-layout">
+      <aside id="admin-sidebar" class="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <header id="admin-topbar" class="admin-topbar" data-title="Quản lý người dùng"></header>
+        <!-- Vẽ sidebar + topbar đồng bộ trước khi trình duyệt hiển thị (chống giật sáng) -->
+        <script src="/js/admin-shell.js"></script>
+
+        <div class="admin-content">
+          <div class="admin-toolbar">
+            <div class="admin-toolbar-top">
+              <div class="admin-toolbar-heading">
+                <h3>Danh sách người dùng</h3>
+                <span id="users-count-badge" class="badge badge-primary">0 tài khoản</span>
+              </div>
+            </div>
+            <div class="admin-search-wrap">
+              <input type="text" id="admin-search-users" class="form-control" placeholder="Tìm tên hoặc email..." />
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Tên người dùng</th>
+                  <th>Email</th>
+                  <th>Vai trò</th>
+                  <th>Ngày tham gia</th>
+                  <th>Trạng thái</th>
+                  <th style="width: 100px; text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem;">
+                    <div class="loading-spinner"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      import { initAdminUsers } from "/js/admin.js";
+      initAdminUsers();
+    </script>
+  </body>
+</html>

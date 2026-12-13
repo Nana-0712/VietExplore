@@ -313,7 +313,13 @@ async function sendMessage(userText) {
     typingEl?.remove();
 
     if (!response.ok) {
-      throw new Error(`Server returned ${response.status}`);
+      let errMsg = `Máy chủ trả về lỗi (${response.status}).`;
+      try {
+        const errData = await response.json();
+        if (errData?.error) errMsg = errData.error;
+      } catch (_) {}
+      appendMessageToUI("assistant", errMsg);
+      return;
     }
 
     const data = await response.json();
@@ -326,9 +332,8 @@ async function sendMessage(userText) {
   } catch (error) {
     console.error("Lỗi khi kết nối Chatbot AI:", error);
     typingEl?.remove();
-    const errorReply = `Dạ hiện tại kết nối mạng đang gián đoạn một chút. Bạn có thể xem ngay danh sách các điểm đến hấp dẫn tại [Khám Phá Điểm Đến](/destinations.html) hoặc lên kế hoạch tại [Lập Lịch Trình](/itinerary.html) nhé!`;
+    const errorReply = `Không thể kết nối tới dịch vụ AI lúc này. Bạn có thể thử lại sau hoặc khám phá trực tiếp tại [Khám Phá Điểm Đến](/destinations.html) và [Lập Lịch Trình](/itinerary.html).`;
     appendMessageToUI("assistant", errorReply);
-    saveMessageToStorage("assistant", errorReply);
   } finally {
     isGenerating = false;
     scrollToBottom();

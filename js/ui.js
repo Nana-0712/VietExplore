@@ -647,30 +647,21 @@ export function openAiAssistantModal() {
     submitBtn.disabled = true;
 
     try {
-      // Gọi API AI phía server hoặc Fallback generator
-      let plan = null;
-      try {
-        const response = await fetch("/api/ai-itinerary", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ destination, days, budget, preference })
-        });
-        if (response.ok) {
-          plan = await response.json();
-        }
-      } catch (err) {
-        console.log("Server AI API not responding, using offline generator");
+      const response = await fetch("/api/ai-itinerary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ destination, days, budget, preference })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data?.error || `Lỗi máy chủ AI (${response.status})`);
       }
 
-      // Offline Generator nếu server không có key hoặc offline
-      if (!plan) {
-        plan = generateSmartItineraryOffline(destination, days, budget, preference);
-      }
-
-      renderAiResult(plan, resultElem);
+      renderAiResult(data, resultElem);
       resultElem.style.display = "block";
     } catch (err) {
-      showToast("Có lỗi xảy ra khi tạo lịch trình: " + err.message, "error");
+      showToast(err.message || "Không thể kết nối dịch vụ AI lúc này.", "error");
     } finally {
       loadingElem.style.display = "none";
       submitBtn.disabled = false;

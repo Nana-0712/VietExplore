@@ -243,48 +243,49 @@ export async function navigateTo(targetHref, isPopState = false) {
  * Khởi chạy module tương ứng với từng trang
  */
 async function runPageInitializer(pathname) {
-  const path = pathname.toLowerCase();
+  const path = pathname.toLowerCase().replace(/\/$/, "");
+  const cleanPath = path.replace(/\.html$/, "");
 
   try {
-    if (path === "/" || path.endsWith("/index.html") || path === "") {
+    if (cleanPath === "" || cleanPath.endsWith("/index")) {
       const { initHomePage } = await import("./home.js");
       await initHomePage();
-    } else if (path.endsWith("destinations.html")) {
+    } else if (cleanPath.endsWith("/destinations")) {
       const { initDestinationsPage } = await import("./destinations.js");
       initDestinationsPage();
-    } else if (path.endsWith("destination-detail.html")) {
+    } else if (cleanPath.endsWith("/destination-detail")) {
       const { initDestinationDetailPage } = await import("./destinations.js");
       initDestinationDetailPage();
-    } else if (path.endsWith("foods.html")) {
+    } else if (cleanPath.endsWith("/foods")) {
       const { initFoodsPage } = await import("./foods.js");
       initFoodsPage();
-    } else if (path.endsWith("food-detail.html")) {
+    } else if (cleanPath.endsWith("/food-detail")) {
       const { initFoodDetailPage } = await import("./foods.js");
       initFoodDetailPage();
-    } else if (path.endsWith("restaurants.html")) {
+    } else if (cleanPath.endsWith("/restaurants")) {
       const { initRestaurantsPage } = await import("./restaurants.js");
       initRestaurantsPage();
-    } else if (path.endsWith("culture.html")) {
+    } else if (cleanPath.endsWith("/culture")) {
       const { initCulturePage } = await import("./culture.js");
       initCulturePage();
-    } else if (path.endsWith("culture-detail.html")) {
+    } else if (cleanPath.endsWith("/culture-detail")) {
       const { initCultureDetailPage } = await import("./culture.js");
       initCultureDetailPage();
-    } else if (path.endsWith("itinerary.html")) {
+    } else if (cleanPath.endsWith("/itinerary")) {
       const { initItineraryPage } = await import("./itinerary.js");
       initItineraryPage();
-    } else if (path.endsWith("map.html")) {
+    } else if (cleanPath.endsWith("/map")) {
       const { initMapPage } = await import("./map.js");
       initMapPage();
-    } else if (path.endsWith("blog.html")) {
+    } else if (cleanPath.endsWith("/blog")) {
       const { initBlogPage } = await import("./blog.js");
       initBlogPage();
-    } else if (path.endsWith("profile.html")) {
+    } else if (cleanPath.endsWith("/profile")) {
       const { initProfilePage } = await import("./profile.js");
       if (initProfilePage) initProfilePage();
-    } else if (path.endsWith("login.html")) {
+    } else if (cleanPath.endsWith("/login")) {
       setupLoginPageControls();
-    } else if (path.endsWith("register.html")) {
+    } else if (cleanPath.endsWith("/register")) {
       setupRegisterPageControls();
     }
   } catch (e) {

@@ -12,6 +12,9 @@ import { applyTranslations } from "./i18n.js";
 const pageCache = new Map();
 let isRouterInitialized = false;
 let navToken = 0; // chỉ áp dụng lần bấm cuối cùng nếu người dùng bấm liên tiếp
+// URL của nội dung đang hiển thị (không dùng window.location vì khi bấm Back,
+// trình duyệt đã đổi địa chỉ trước khi router kịp hiển thị trang cũ)
+let renderedHref = typeof window !== "undefined" ? window.location.href : "";
 
 /**
  * Khởi tạo Router lắng nghe click trên toàn bộ liên kết nội bộ
@@ -30,9 +33,14 @@ export function initRouter() {
   // Đánh chặn tất cả sự kiện nhấp chuột trên thẻ <a>
   document.addEventListener("click", handleLinkClick);
 
+  // Tự quản lý vị trí cuộn khi Back / Forward
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  renderedHref = window.location.href;
+
   // Lắng nghe sự kiện Back / Forward của trình duyệt
-  window.addEventListener("popstate", () => {
-    navigateTo(window.location.href, true);
+  window.addEventListener("popstate", (e) => {
+    const scrollY = e.state && typeof e.state.scrollY === "number" ? e.state.scrollY : 0;
+    navigateTo(window.location.href, true, scrollY);
   });
 }
 
@@ -119,9 +127,9 @@ export function getPageKeyFromPath(pathname) {
 /**
  * Điều hướng trang không tải lại (Không chớp trắng)
  */
-export async function navigateTo(targetHref, isPopState = false) {
+export async function navigateTo(targetHref, isPopState = false, restoreScrollY = 0) {
   const targetUrl = new URL(targetHref, window.location.origin);
-  const currentUrl = new URL(window.location.href);
+  const currentUrl = new URL(renderedHref || window.location.href);
 
   // Nếu cùng trang và cùng query, chỉ cuộn đầu trang
   if (
@@ -134,6 +142,13 @@ export async function navigateTo(targetHref, isPopState = false) {
   }
 
   const currentMain = document.querySelector("main");
+
+  // Ghi nhớ vị trí cuộn của trang hiện tại để khi bấm Back quay về đúng chỗ
+  if (!isPopState) {
+    try {
+      history.replaceState({ ...(history.state || {}), scrollY: window.scrollY }, "");
+    } catch (_) {}
+  }
 
   try {
     // Giữ nguyên nội dung cũ trong lúc tải (không làm mờ, không hiện thanh tải)
@@ -156,8 +171,9 @@ export async function navigateTo(targetHref, isPopState = false) {
 
     // Cập nhật URL trình duyệt
     if (!isPopState) {
-      window.history.pushState({}, "", targetUrl.href);
+      window.history.pushState({ scrollY: 0 }, "", targetUrl.href);
     }
+    renderedHref = targetUrl.href;
 
     // Cập nhật tiêu đề trang
     if (doc.title) {
@@ -192,7 +208,7 @@ export async function navigateTo(targetHref, isPopState = false) {
       if (mobileBtn) mobileBtn.classList.remove("active");
     }
 
-    // Cuộn lên đầu trang
+    // Cuộn lên đầu trang (khi Back sẽ cuộn lại vị trí cũ sau khi tải xong dữ liệu)
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 
     // Hiện nội dung mới với hiệu ứng mờ dần rất nhẹ
@@ -203,13 +219,33 @@ export async function navigateTo(targetHref, isPopState = false) {
 
     // Khởi chạy script của trang mới
     await runPageInitializer(targetUrl.pathname);
+    if (myToken !== navToken) return;
 
     // Áp dụng dịch thuật đa ngôn ngữ nếu đang chọn ngôn ngữ khác
     applyTranslations();
+
+    if (isPopState && restoreScrollY > 0) restoreScroll(restoreScrollY, myToken);
   } catch (err) {
     console.error("Router navigation error:", err);
     window.location.href = targetUrl.href;
   }
+}
+
+/**
+ * Cuộn về vị trí cũ; chờ tối đa ~2 giây cho nội dung (thẻ, ảnh) hiển thị đủ chiều cao
+ */
+function restoreScroll(y, token) {
+  const start = performance.now();
+  const tick = () => {
+    if (token !== navToken) return;
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxY >= y || performance.now() - start > 2000) {
+      window.scrollTo({ top: Math.min(y, Math.max(maxY, 0)), left: 0, behavior: "instant" });
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 /**
@@ -225,34 +261,34 @@ async function runPageInitializer(pathname) {
       await initHomePage();
     } else if (cleanPath.endsWith("/destinations")) {
       const { initDestinationsPage } = await import("./destinations.js");
-      initDestinationsPage();
+      await initDestinationsPage();
     } else if (cleanPath.endsWith("/destination-detail")) {
       const { initDestinationDetailPage } = await import("./destinations.js");
-      initDestinationDetailPage();
+      await initDestinationDetailPage();
     } else if (cleanPath.endsWith("/foods")) {
       const { initFoodsPage } = await import("./foods.js");
-      initFoodsPage();
+      await initFoodsPage();
     } else if (cleanPath.endsWith("/food-detail")) {
       const { initFoodDetailPage } = await import("./foods.js");
-      initFoodDetailPage();
+      await initFoodDetailPage();
     } else if (cleanPath.endsWith("/restaurants")) {
       const { initRestaurantsPage } = await import("./restaurants.js");
-      initRestaurantsPage();
+      await initRestaurantsPage();
     } else if (cleanPath.endsWith("/culture")) {
       const { initCulturePage } = await import("./culture.js");
-      initCulturePage();
+      await initCulturePage();
     } else if (cleanPath.endsWith("/culture-detail")) {
       const { initCultureDetailPage } = await import("./culture.js");
-      initCultureDetailPage();
+      await initCultureDetailPage();
     } else if (cleanPath.endsWith("/itinerary")) {
       const { initItineraryPage } = await import("./itinerary.js");
-      initItineraryPage();
+      await initItineraryPage();
     } else if (cleanPath.endsWith("/map")) {
       const { initMapPage } = await import("./map.js");
-      initMapPage();
+      await initMapPage();
     } else if (cleanPath.endsWith("/blog")) {
       const { initBlogPage } = await import("./blog.js");
-      initBlogPage();
+      await initBlogPage();
     } else if (cleanPath.endsWith("/profile")) {
       const { initProfilePage } = await import("./profile.js");
       if (initProfilePage) initProfilePage();

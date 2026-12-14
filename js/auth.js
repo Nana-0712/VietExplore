@@ -138,12 +138,14 @@ async function signInAdminToFirebase(email, password) {
   if (isPlaceholderConfig || !auth) return false;
   try {
     await signInWithEmailAndPassword(auth, email, password);
+    console.info("[Firebase Auth] Admin đã đăng nhập Firebase:", email);
     return true;
   } catch (err) {
     const code = err && err.code;
     if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
       try {
         await createUserWithEmailAndPassword(auth, email, password);
+        console.info("[Firebase Auth] Đã tạo tài khoản admin trên Firebase:", email);
         return true;
       } catch (err2) {
         console.warn("[Firebase Auth] Không tạo được tài khoản admin:", err2.code || err2.message);

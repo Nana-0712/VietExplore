@@ -53,8 +53,9 @@ if (!isPlaceholderConfig) {
     }
 
     authInstance = getAuth(appInstance);
+    // Tự chọn kết nối nhanh nhất (WebChannel), chỉ dùng long-polling khi mạng chặn
     dbInstance = initializeFirestore(appInstance, {
-      experimentalForceLongPolling: true
+      experimentalAutoDetectLongPolling: true
     });
     storageInstance = getStorage(appInstance);
 
@@ -69,6 +70,14 @@ if (!isPlaceholderConfig) {
     }
   } catch (error) {
     console.warn("Firebase SDK init status:", error.message);
+  }
+}
+
+if (typeof window !== "undefined") {
+  if (isPlaceholderConfig) {
+    console.warn("[VietExplore] Firebase CHƯA được cấu hình → dữ liệu chỉ lưu trong trình duyệt này.");
+  } else {
+    console.info(`[VietExplore] Firebase đã kết nối project: ${firebaseConfig.projectId} (Firestore: ${dbInstance ? "OK" : "LỖI"})`);
   }
 }
 

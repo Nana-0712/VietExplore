@@ -131,6 +131,31 @@ export function isAdmin() {
 }
 
 /**
+ * Đăng nhập (hoặc tạo lần đầu) tài khoản admin trên Firebase Authentication.
+ * Không chặn đăng nhập nếu Firebase lỗi; chỉ ghi cảnh báo ra console.
+ */
+async function signInAdminToFirebase(email, password) {
+  if (isPlaceholderConfig || !auth) return false;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    return true;
+  } catch (err) {
+    const code = err && err.code;
+    if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        return true;
+      } catch (err2) {
+        console.warn("[Firebase Auth] Không tạo được tài khoản admin:", err2.code || err2.message);
+        return false;
+      }
+    }
+    console.warn("[Firebase Auth] Admin chưa đăng nhập được Firebase:", code || err.message);
+    return false;
+  }
+}
+
+/**
  * Đăng nhập người dùng
  */
 export async function loginUser(email, password, remember = true) {
@@ -147,6 +172,8 @@ export async function loginUser(email, password, remember = true) {
         avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
         bio: "Ban quản trị Cổng thông tin Du lịch – Ẩm thực – Văn hóa Việt Nam."
       };
+      // Đăng nhập luôn vào Firebase Auth để Firestore cho phép admin ghi dữ liệu
+      await signInAdminToFirebase(cleanEmail, password);
       const storageMechanism = remember ? localStorage : sessionStorage;
       storageMechanism.setItem("current_user", JSON.stringify(adminData));
       window.dispatchEvent(new CustomEvent("app:auth-changed", { detail: { user: adminData } }));

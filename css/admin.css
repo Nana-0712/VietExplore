@@ -2,24 +2,6 @@
    VIETNAM TRAVEL, FOOD & CULTURE - ADMIN DASHBOARD STYLES (css/admin.css)
    ========================================================================== */
 
-/* Chuyển trang mượt giữa các mục admin (Chrome/Edge 126+): giữ khung cũ tới khi trang mới sẵn sàng */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.12s;
-}
-
-/* Sidebar & topbar giữ nguyên khi chuyển trang, chỉ phần nội dung đổi */
-.admin-sidebar { view-transition-name: admin-sidebar; }
-.admin-topbar { view-transition-name: admin-topbar; }
-::view-transition-old(admin-sidebar),
-::view-transition-new(admin-sidebar) {
-  animation: none;
-}
-
 html:has(.admin-layout) {
   background-color: #f1f5f9;
 }

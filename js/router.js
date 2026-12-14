@@ -1,7 +1,8 @@
 /**
  * Vietnam Travel, Food & Culture - Seamless SPA Client-Side Router (js/router.js)
  * Loại bỏ hoàn toàn hiện tượng nhấp nháy trắng (FOUC / White Flash) khi chuyển trang.
- * Giữ nguyên Header & Footer, chuyển đổi mượt mà nội dung <main> với thanh tiến trình tinh tế.
+ * Giữ nguyên Header & Footer, chuyển đổi mượt mà nội dung <main> (không hiện thanh tải trang).
+ * Trang được tải trước khi rê chuột/chạm vào liên kết để chuyển gần như tức thì.
  */
 
 import { updateHeaderActiveNav } from "./ui.js";
@@ -10,6 +11,7 @@ import { applyTranslations } from "./i18n.js";
 // Cache các trang đã tải để chuyển tức thì (<10ms)
 const pageCache = new Map();
 let isRouterInitialized = false;
+let navToken = 0; // chỉ áp dụng lần bấm cuối cùng nếu người dùng bấm liên tiếp
 
 /**
  * Khởi tạo Router lắng nghe click trên toàn bộ liên kết nội bộ
@@ -18,8 +20,12 @@ export function initRouter() {
   if (isRouterInitialized) return;
   isRouterInitialized = true;
 
-  // Tạo thanh tiến trình tải trang (Top Progress Bar) nếu chưa có
-  ensureProgressBar();
+  // Tải trước trang khi người dùng rê chuột / chạm vào liên kết
+  document.addEventListener("mouseover", handleLinkPrefetch, { passive: true });
+  document.addEventListener("touchstart", handleLinkPrefetch, { passive: true });
+
+  // Gỡ thanh tải trang cũ (nếu còn sót từ phiên bản trước)
+  document.getElementById("app-top-progress")?.remove();
 
   // Đánh chặn tất cả sự kiện nhấp chuột trên thẻ <a>
   document.addEventListener("click", handleLinkClick);
@@ -31,62 +37,12 @@ export function initRouter() {
 }
 
 /**
- * Đảm bảo thanh tiến trình ở đầu trang
+ * Trả về URL nội bộ hợp lệ của thẻ <a> (hoặc null nếu không xử lý bằng router)
  */
-function ensureProgressBar() {
-  if (document.getElementById("app-top-progress")) return;
-  const bar = document.createElement("div");
-  bar.id = "app-top-progress";
-  bar.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 3px;
-    width: 0%;
-    background: linear-gradient(90deg, #b91c1c 0%, #d97706 50%, #059669 100%);
-    z-index: 999999;
-    pointer-events: none;
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
-    opacity: 0;
-    box-shadow: 0 0 10px rgba(217, 119, 6, 0.7);
-  `;
-  document.body.appendChild(bar);
-}
-
-function startProgressBar() {
-  const bar = document.getElementById("app-top-progress");
-  if (!bar) return;
-  bar.style.transition = "width 0.2s ease, opacity 0.1s ease";
-  bar.style.opacity = "1";
-  bar.style.width = "35%";
-  setTimeout(() => {
-    if (bar.style.opacity === "1") bar.style.width = "75%";
-  }, 100);
-}
-
-function finishProgressBar() {
-  const bar = document.getElementById("app-top-progress");
-  if (!bar) return;
-  bar.style.width = "100%";
-  setTimeout(() => {
-    bar.style.opacity = "0";
-    setTimeout(() => {
-      bar.style.width = "0%";
-    }, 250);
-  }, 150);
-}
-
-/**
- * Xử lý click liên kết
- */
-function handleLinkClick(e) {
-  const link = e.target.closest("a");
-  if (!link) return;
-
+function getRoutableUrl(link) {
+  if (!link) return null;
   const href = link.getAttribute("href");
-  if (!href) return;
-
-  // Bỏ qua các liên kết mở tab mới, neo hash, mailto, tel, javascript
+  if (!href) return null;
   if (
     link.target === "_blank" ||
     link.hasAttribute("download") ||
@@ -94,21 +50,51 @@ function handleLinkClick(e) {
     href.startsWith("mailto:") ||
     href.startsWith("tel:") ||
     href.startsWith("javascript:")
-  ) {
-    return;
-  }
+  ) return null;
+  if ((href.startsWith("http://") || href.startsWith("https://")) && !href.startsWith(window.location.origin)) return null;
+  if (href.includes("/admin/")) return null;
+  return new URL(href, window.location.origin);
+}
 
-  // Bỏ qua liên kết ra ngoài domain
-  if (href.startsWith("http://") || href.startsWith("https://")) {
-    if (!href.startsWith(window.location.origin)) return;
-  }
+/**
+ * Tải HTML của trang (dùng bộ nhớ đệm, gộp các yêu cầu trùng)
+ */
+const pendingFetches = new Map();
+function fetchPageHtml(url) {
+  const key = url.pathname;
+  if (pageCache.has(key)) return Promise.resolve(pageCache.get(key));
+  if (pendingFetches.has(key)) return pendingFetches.get(key);
+  const req = fetch(url.href)
+    .then(resp => (resp.ok ? resp.text() : null))
+    .then(html => {
+      if (html) pageCache.set(key, html);
+      return html;
+    })
+    .catch(() => null)
+    .finally(() => pendingFetches.delete(key));
+  pendingFetches.set(key, req);
+  return req;
+}
 
-  // Bỏ qua trang quản trị Admin để admin độc lập
-  if (href.includes("/admin/")) return;
+function handleLinkPrefetch(e) {
+  const link = e.target && e.target.closest ? e.target.closest("a") : null;
+  const url = getRoutableUrl(link);
+  if (!url || url.pathname === window.location.pathname) return;
+  fetchPageHtml(url);
+}
+
+/**
+ * Xử lý click liên kết
+ */
+function handleLinkClick(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest("a");
+  const url = getRoutableUrl(link);
+  if (!url) return;
 
   // Chuyển hướng mượt mà bằng SPA router
   e.preventDefault();
-  navigateTo(href);
+  navigateTo(url.href);
 }
 
 /**
@@ -147,26 +133,16 @@ export async function navigateTo(targetHref, isPopState = false) {
     return;
   }
 
-  startProgressBar();
-
   const currentMain = document.querySelector("main");
-  if (currentMain) {
-    currentMain.style.transition = "opacity 0.12s ease, transform 0.12s ease";
-    currentMain.style.opacity = "0";
-    currentMain.style.transform = "translateY(5px)";
-  }
 
   try {
-    let html = pageCache.get(targetUrl.pathname);
+    // Giữ nguyên nội dung cũ trong lúc tải (không làm mờ, không hiện thanh tải)
+    const myToken = ++navToken;
+    const html = await fetchPageHtml(targetUrl);
+    if (myToken !== navToken) return;
     if (!html) {
-      const resp = await fetch(targetUrl.href);
-      if (!resp.ok) {
-        // Fallback nếu không fetch được
-        window.location.href = targetUrl.href;
-        return;
-      }
-      html = await resp.text();
-      pageCache.set(targetUrl.pathname, html);
+      window.location.href = targetUrl.href;
+      return;
     }
 
     const parser = new DOMParser();
@@ -219,22 +195,19 @@ export async function navigateTo(targetHref, isPopState = false) {
     // Cuộn lên đầu trang
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 
-    // Kích hoạt animation hiện mượt
-    requestAnimationFrame(() => {
-      currentMain.style.opacity = "1";
-      currentMain.style.transform = "translateY(0)";
-    });
+    // Hiện nội dung mới với hiệu ứng mờ dần rất nhẹ
+    currentMain.animate?.(
+      [{ opacity: 0.4 }, { opacity: 1 }],
+      { duration: 160, easing: "ease-out" }
+    );
 
     // Khởi chạy script của trang mới
     await runPageInitializer(targetUrl.pathname);
 
     // Áp dụng dịch thuật đa ngôn ngữ nếu đang chọn ngôn ngữ khác
     applyTranslations();
-
-    finishProgressBar();
   } catch (err) {
     console.error("Router navigation error:", err);
-    finishProgressBar();
     window.location.href = targetUrl.href;
   }
 }

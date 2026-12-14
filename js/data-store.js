@@ -15,7 +15,8 @@ import {
   updateDoc, 
   deleteDoc, 
   query, 
-  where 
+  where,
+  writeBatch
 } from "firebase/firestore";
 
 // Danh mục Tỉnh / Thành phố tiêu biểu
@@ -1853,54 +1854,123 @@ function initStorage() {
 // Khởi chạy lưu trữ ban đầu
 initStorage();
 
+// ==============================================================================
+// ĐỒNG BỘ FIRESTORE
+// Firestore là nguồn dữ liệu chung cho mọi người dùng; LocalStorage chỉ là bản dự phòng.
+// ==============================================================================
+const FIRESTORE_READ_TIMEOUT = 8000;
+
+const DEFAULT_COLLECTIONS = {
+  destinations: INITIAL_DESTINATIONS,
+  foods: INITIAL_FOODS,
+  restaurants: INITIAL_RESTAURANTS,
+  culture: INITIAL_CULTURE,
+  posts: INITIAL_POSTS
+};
+
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label || "Firestore timeout")), ms))
+  ]);
+}
+
+function isFirestoreReady() {
+  return !isPlaceholderConfig && !!db;
+}
+
+function readLocalList(collectionName) {
+  try {
+    const raw = localStorage.getItem(`vn_${collectionName}`);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function writeLocalList(collectionName, list) {
+  try {
+    localStorage.setItem(`vn_${collectionName}`, JSON.stringify(list));
+  } catch (_) {}
+}
+
+/** Bỏ các trường undefined (Firestore không nhận undefined) và trường id */
+function toFirestoreData(item) {
+  const out = {};
+  Object.keys(item || {}).forEach(k => {
+    if (k !== "id" && item[k] !== undefined) out[k] = item[k];
+  });
+  return out;
+}
+
+/** Báo cho quản trị viên biết khi thay đổi KHÔNG lưu được lên Firebase */
+function notifySyncError(action, err) {
+  const reason = (err && (err.code || err.message)) || "không rõ nguyên nhân";
+  console.error(`[Firestore] ${action} thất bại:`, err);
+  import("./ui.js")
+    .then(m => m.showToast?.(`Chưa lưu được lên Firebase (${reason}). Thay đổi mới chỉ có trên trình duyệt này.`, "error"))
+    .catch(() => {});
+}
+
 /**
- * Lấy danh sách tài liệu từ Collection (Hỗ trợ Firestore & Fallback)
+ * Nếu collection trên Firestore còn trống (dữ liệu đang là dữ liệu mẫu trong code),
+ * đẩy toàn bộ dữ liệu hiện có lên Firestore trước khi thêm/sửa/xóa,
+ * để mọi người dùng đều đọc cùng một bộ dữ liệu.
+ */
+const seededCollections = new Set();
+async function ensureFirestoreSeeded(collectionName) {
+  if (seededCollections.has(collectionName)) return;
+  const snap = await withTimeout(getDocs(collection(db, collectionName)), FIRESTORE_READ_TIMEOUT);
+  if (snap.empty) {
+    const items = readLocalList(collectionName) || DEFAULT_COLLECTIONS[collectionName] || [];
+    for (let i = 0; i < items.length; i += 400) {
+      const batch = writeBatch(db);
+      items.slice(i, i + 400).forEach((item, j) => {
+        if (item && item.id) {
+          batch.set(doc(db, collectionName, String(item.id)), { ...toFirestoreData(item), sortOrder: i + j });
+        }
+      });
+      await batch.commit();
+    }
+  }
+  seededCollections.add(collectionName);
+}
+
+/** Mục mới thêm (chưa có sortOrder) lên đầu theo thời gian, còn lại giữ thứ tự gốc */
+function compareItems(a, b) {
+  const ao = typeof a.sortOrder === "number", bo = typeof b.sortOrder === "number";
+  if (ao && bo) return a.sortOrder - b.sortOrder;
+  if (ao !== bo) return ao ? 1 : -1;
+  return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+}
+
+/**
+ * Lấy danh sách tài liệu từ Collection (Firestore trước, LocalStorage dự phòng)
  */
 export async function getCollectionData(collectionName) {
-  if (!isPlaceholderConfig && db) {
+  if (isFirestoreReady()) {
     try {
-      const fetchPromise = getDocs(collection(db, collectionName));
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error("Firestore fetch timeout")), 3500)
-      );
-      const snap = await Promise.race([fetchPromise, timeoutPromise]);
+      const snap = await withTimeout(getDocs(collection(db, collectionName)), FIRESTORE_READ_TIMEOUT, "Firestore fetch timeout");
       if (snap && !snap.empty) {
-        return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        // id của tài liệu Firestore luôn được ưu tiên (đặt sau dữ liệu)
+        const list = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        list.sort(compareItems);
+        writeLocalList(collectionName, list); // cập nhật bản dự phòng theo dữ liệu chung
+        return list;
       }
     } catch (err) {
       console.warn(`Firestore read on ${collectionName} failed or timed out, using local data:`, err.message);
     }
   }
 
-  // Fallback từ LocalStorage hoặc initial data
-  const key = `vn_${collectionName}`;
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw !== null) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed;
-      }
-    }
-  } catch (e) {
-    console.warn(`Error reading localStorage for ${key}:`, e);
-  }
+  // Fallback từ LocalStorage hoặc dữ liệu mẫu
+  const local = readLocalList(collectionName);
+  if (local) return local;
 
-  // Nếu localStorage hoàn toàn chưa có key này, khởi tạo từ bộ dữ liệu mẫu mặc định
-  const defaultMap = {
-    destinations: INITIAL_DESTINATIONS,
-    foods: INITIAL_FOODS,
-    restaurants: INITIAL_RESTAURANTS,
-    culture: INITIAL_CULTURE,
-    posts: INITIAL_POSTS
-  };
-
-  const defaultItems = defaultMap[collectionName] || [];
-  if (defaultItems.length > 0) {
-    try {
-      localStorage.setItem(key, JSON.stringify(defaultItems));
-    } catch (_) {}
-  }
+  const defaultItems = DEFAULT_COLLECTIONS[collectionName] || [];
+  if (defaultItems.length > 0) writeLocalList(collectionName, defaultItems);
   return defaultItems;
 }
 
@@ -1922,20 +1992,18 @@ export async function addCollectionItem(collectionName, itemData) {
     createdAt: new Date().toISOString()
   };
 
-  if (!isPlaceholderConfig && db) {
+  if (isFirestoreReady()) {
     try {
-      const docRef = await addDoc(collection(db, collectionName), newItem);
-      newItem.id = docRef.id;
+      await ensureFirestoreSeeded(collectionName);
+      await setDoc(doc(db, collectionName, String(newItem.id)), toFirestoreData(newItem));
     } catch (err) {
-      console.warn("Firestore add error, falling back:", err.message);
+      notifySyncError("Thêm dữ liệu", err);
     }
   }
 
-  // Cập nhật LocalStorage
-  const key = `vn_${collectionName}`;
-  const list = JSON.parse(localStorage.getItem(key) || "[]");
+  const list = readLocalList(collectionName) || [...(DEFAULT_COLLECTIONS[collectionName] || [])];
   list.unshift(newItem);
-  localStorage.setItem(key, JSON.stringify(list));
+  writeLocalList(collectionName, list);
   window.dispatchEvent(new CustomEvent("vietnam_data_changed", { detail: { collectionName, action: "add", item: newItem } }));
   return newItem;
 }
@@ -1944,42 +2012,42 @@ export async function addCollectionItem(collectionName, itemData) {
  * Cập nhật một mục trong Collection
  */
 export async function updateCollectionItem(collectionName, id, updateData) {
-  if (!isPlaceholderConfig && db) {
+  const list = readLocalList(collectionName) || [...(DEFAULT_COLLECTIONS[collectionName] || [])];
+  const index = list.findIndex(i => i.id === id);
+  const merged = { ...(index !== -1 ? list[index] : {}), ...updateData, id, updatedAt: new Date().toISOString() };
+
+  if (isFirestoreReady()) {
     try {
-      await updateDoc(doc(db, collectionName, id), updateData);
+      await ensureFirestoreSeeded(collectionName);
+      // merge: true -> tạo mới nếu tài liệu chưa tồn tại, không báo lỗi "No document to update"
+      await setDoc(doc(db, collectionName, String(id)), toFirestoreData(merged), { merge: true });
     } catch (err) {
-      console.warn("Firestore update error, falling back:", err.message);
+      notifySyncError("Cập nhật dữ liệu", err);
     }
   }
 
-  const key = `vn_${collectionName}`;
-  const list = JSON.parse(localStorage.getItem(key) || "[]");
-  const index = list.findIndex(i => i.id === id);
-  if (index !== -1) {
-    list[index] = { ...list[index], ...updateData };
-    localStorage.setItem(key, JSON.stringify(list));
-    window.dispatchEvent(new CustomEvent("vietnam_data_changed", { detail: { collectionName, action: "update", item: list[index] } }));
-    return list[index];
-  }
-  return null;
+  if (index !== -1) list[index] = merged; else list.unshift(merged);
+  writeLocalList(collectionName, list);
+  window.dispatchEvent(new CustomEvent("vietnam_data_changed", { detail: { collectionName, action: "update", item: merged } }));
+  return merged;
 }
 
 /**
  * Xóa một mục khỏi Collection
  */
 export async function deleteCollectionItem(collectionName, id) {
-  if (!isPlaceholderConfig && db) {
+  if (isFirestoreReady()) {
     try {
-      await deleteDoc(doc(db, collectionName, id));
+      await ensureFirestoreSeeded(collectionName);
+      await deleteDoc(doc(db, collectionName, String(id)));
     } catch (err) {
-      console.warn("Firestore delete error, falling back:", err.message);
+      notifySyncError("Xóa dữ liệu", err);
     }
   }
 
-  const key = `vn_${collectionName}`;
-  let list = JSON.parse(localStorage.getItem(key) || "[]");
+  let list = readLocalList(collectionName) || [...(DEFAULT_COLLECTIONS[collectionName] || [])];
   list = list.filter(i => i.id !== id);
-  localStorage.setItem(key, JSON.stringify(list));
+  writeLocalList(collectionName, list);
   window.dispatchEvent(new CustomEvent("vietnam_data_changed", { detail: { collectionName, action: "delete", id } }));
   return true;
 }
@@ -2039,4 +2107,3 @@ export function getFavorites() {
     addedAt: f.addedAt
   }));
 }
-

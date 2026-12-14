@@ -37,11 +37,12 @@
   }
 
   function detectActiveTab() {
-    var path = window.location.pathname.toLowerCase();
+    // Hỗ trợ cả /admin/destinations.html (chạy local) và /admin/destinations (Vercel cleanUrls)
+    var path = window.location.pathname.toLowerCase().replace(/\/+$/, "");
+    var page = path.split("/").pop().replace(/\.html$/, "");
+    if (!page || page === "admin" || page === "index") return "dashboard";
     for (var i = 0; i < NAV_ITEMS.length; i++) {
-      if (path.indexOf(NAV_ITEMS[i].href.replace("/admin/", "")) !== -1 && NAV_ITEMS[i].key !== "dashboard") {
-        return NAV_ITEMS[i].key;
-      }
+      if (NAV_ITEMS[i].key === page) return NAV_ITEMS[i].key;
     }
     return "dashboard";
   }
